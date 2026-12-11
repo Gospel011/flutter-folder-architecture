@@ -56,7 +56,7 @@ Cursor, OpenCode, Gemini CLI, GitHub Copilot, Windsurf, Cline, and others.
 Install both skills:
 
 ```bash
-npx skills add Gospel011/flutter-folder-architecture -y
+npx skills add Gospel011/flutter-folder-architecture --skill "*"
 ```
 
 Choose which skills to install:
