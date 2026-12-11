@@ -2,7 +2,7 @@
 name: flutter-folder-architecture
 description: Organizes and reviews Flutter folder structures, project architecture, feature-first, layer-first and hybrid architectures, Flutter feature folders, project scaffolding, and architecture refactoring. Use when creating a Flutter project, adding or moving features, deciding where Dart files belong, reviewing folder structure, resolving architectural dependency boundaries, organizing presentation (screens, widgets, dialogs, sheets) and data layers (repositories, local/remote data sources), placing enums, extensions, and mixins, or building against a fake remote data source before the backend is ready.
 metadata:
-  version: "2.2.0"
+  version: "2.3.0"
 ---
 
 # Flutter Folder Architecture
@@ -101,6 +101,7 @@ Top-level folders represent features, with technical layers inside a feature whe
 
 ```text
 lib/
+├── app/          # app shell and composition (optional; see "App shell and composition")
 ├── core/
 ├── shared/
 ├── features/
@@ -252,11 +253,20 @@ The test is whether the capability makes sense without a particular business fea
 
 **Narrow database-schema exception:** centralized database infrastructure may need to register schema belonging to multiple features. Database declarations, table definitions, registered DAOs, and generated database code may therefore live in `core/database/` when that is the architecture's chosen central database boundary. This does not permit feature implementations or business workflows in `core/`. See [references/database-organization.md](references/database-organization.md).
 
+**Central registries:** the same reasoning applies to any registry whose job is to list every feature, such as a sync engine's list of record collections or a dependency-injection composition root. Such a registry may name feature-owned identifiers in one place. Keep it to names and wiring; feature behavior stays in the features. The route table is the same kind of registry, but it lives in `config/` or the app composition layer (see "App shell and composition" below), not in `core/`.
+
 ### `shared/`
 
 Use `shared/` for code that is both reused across multiple parts of the application and independent of feature-specific business concepts. Examples include generic UI primitives, reusable layout components, generic formatters, and application-wide types with no feature owner.
 
 Reuse alone is insufficient. A `NoteCard` remains owned by notes even if several notes screens use it; a generic `AppButton` may belong in `shared/`. `shared/` must not depend on feature implementations.
+
+**Business concepts used by several features:** a business concept (a category list, a status, a unit of measure) that two features both use is still a business concept, so `shared/` is not its default home. Decide in this order:
+1. If one feature clearly owns the concept, keep it there and let the other feature import it, as long as that does not create a cycle.
+2. If the features are equal users of the concept and neither owns it, give it a small, explicitly named home for that concept, such as `features/catalog/` or `lib/domain/supplies/`, rather than a generic `shared/models/` folder.
+3. Put it in `shared/` only when it carries no business meaning, such as a generic `Money` value type or a date range.
+
+Record the choice in the project's instructions so the next feature follows it.
 
 ### `utils/`
 
@@ -272,6 +282,15 @@ Keep the boundary clear:
 - Feature folders own feature-specific behavior and rules.
 
 Do not place runtime business workflows in `config/`. Do not create it if the project has a clearer established location for configuration.
+
+### App shell and composition
+
+The app shell (bottom navigation, tab scaffold, shared top bar, global banners) and the router are app composition, not a feature. They are the one place allowed to know about every feature, so features must never import them.
+
+- Put the shell in an app-level location such as `lib/app/` (for example `lib/app/shell/`), next to `app.dart`, or beside the router in `config/`, following the project's convention. Do not create `features/shell/`.
+- Features expose what the shell needs: screens, a badge-count provider, an icon. The shell imports those; nothing in a feature imports the shell.
+- When a feature screen needs shell chrome, such as common top-bar actions, the shell or router passes it in (a builder, a widget parameter, or a scaffold the shell provides). The screen does not import the shell to fetch it.
+- Cross-cutting indicators shown everywhere, such as sync or offline status, belong to `core/` (the state) and `shared/` (a generic widget), so the shell can show them without depending on a feature.
 
 ## 5. Feature-owned enums, extensions, and mixins
 
@@ -327,6 +346,23 @@ Do not stop at saying that cycles are forbidden. Trace why each direction exists
 
 Example: if notes imports an attachment service to add files, but attachments imports the notes repository to save attachment-to-note relationships, make notes own the association and workflow. The attachment feature should provide attachment storage/operations without needing to know about the notes repository. Notes can call the attachment capability and then persist the relationship. Do not move note-specific behavior into `core/` or `shared/` just to break the cycle.
 
+Example of a two-way workflow: inventory offers "add low-stock item to the shopping list", and shopping offers "mark as purchased and restock inventory". If each feature's service calls the other's, the features form a cycle. Choose one of these:
+- **One feature owns both directions.** For example, shopping depends on inventory: shopping's service restocks inventory when an item is purchased, and inventory's "add to shopping list" button is provided by shopping (shopping supplies the action, inventory's screen receives it as a callback or widget parameter).
+- **An application-level coordinator owns the workflow.** Put a small `restock_coordinator.dart` (or similar) outside both features, in the app composition layer, that depends on both feature services. Neither feature imports the other.
+Do not resolve it by moving shopping or inventory models into `shared/`.
+
+### Check for cycles before finishing
+
+Run the bundled checker from the project root after adding or moving features, and before reporting the work as done:
+
+```bash
+dart run <this skill's folder>/scripts/check_feature_cycles.dart
+```
+
+It needs only the Dart SDK. It lists every group of features that depend on each other in a cycle, with the imports that create each link, and any imports from `core/` or `shared/` into features. It exits with code 1 when it finds either. Use `--features <dir>` when features are not under `lib/features` (for example `--features lib` for a feature-first app), and `--foundation <dirs>` to change which folders must not import features.
+
+Fix every cycle the change introduced. If cycles already existed before your change, report them to the user rather than refactoring unrelated features without approval.
+
 ## 7. Remote data sources and app-first development
 
 When the backend is not ready, develop the app against a fake remote data source that implements the same focused contract as the future API data source. The repository depends on that contract, the implementation is chosen in the project's dependency-provisioning or composition setup, and presentation and application code never know which one is active.
@@ -357,7 +393,7 @@ When adding a feature or changing structure:
 4. Choose the smallest structure that communicates those responsibilities.
 5. Create only the layers and folders actually needed.
 6. Follow the project's existing state-management, dependency-provisioning, navigation, naming, and generation conventions.
-7. Check dependency direction and test for cycles.
+7. Check dependency direction and run `scripts/check_feature_cycles.dart` (see section 6).
 8. Update the project's architecture decision record when a durable decision changes.
 9. Run relevant formatting, analysis, tests, and code generation checks when appropriate.
 10. Briefly explain non-obvious placement decisions.

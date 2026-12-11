@@ -36,8 +36,11 @@ Cursor, OpenCode, Gemini CLI, GitHub Copilot, Windsurf, Cline, and others.
 - **Backend not ready?** Builds the app against a fake remote data source
   behind the same contract as the real API, swapped in one place.
 - **Keeps dependencies clean:** `core/` and `shared/` never depend on
-  features, and when two features depend on each other it works out which
-  one owns the workflow and breaks the cycle there.
+  features, the app shell and router live outside features, and when two
+  features depend on each other it works out which one owns the workflow
+  and breaks the cycle there. A bundled script
+  (`scripts/check_feature_cycles.dart`, needs only the Dart SDK) finds
+  feature cycles so the agent can check before it finishes.
 - **Avoids over-engineering:** no empty folders, no pass-through
   repository/service/use-case chains, no DDD layers or extra DI packages
   unless the project needs them.
@@ -106,6 +109,8 @@ For example:
 ```text
 skills/flutter-folder-architecture/
 ├── SKILL.md                              # Workflow, patterns, layer and folder rules, dependency cycles
+├── scripts/
+│   └── check_feature_cycles.dart         # Reports feature cycles and core/shared → feature imports
 └── references/
     ├── state-management.md               # State holders, providers, DI vs state management
     ├── database-organization.md          # Central schema (e.g. Drift) and the core/ exception
