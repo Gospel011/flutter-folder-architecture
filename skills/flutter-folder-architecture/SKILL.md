@@ -1,198 +1,227 @@
 ---
 name: flutter-folder-architecture
-description: Choose, understand, preserve, and organize the folder architecture of a Flutter/Dart project. Use when starting a Flutter app, inspecting an existing Flutter codebase, adding screens, features, blocs/providers, repositories, or services, or deciding where Dart code belongs under lib/. Supports layer-first, feature-first, feature-first with layered internals, and existing conventions (Clean Architecture, MVVM, etc.) without forcing any one of them.
-metadata:
-  version: "1.0.0"
+description: Organizes and reviews Flutter folder structures, project architecture, feature-first, layer-first and hybrid architectures, Flutter feature folders, project scaffolding, and architecture refactoring. Use when creating a Flutter project, adding or moving features, deciding where Dart files belong, reviewing folder structure, or resolving architectural dependency boundaries.
 ---
 
 # Flutter Folder Architecture
 
-Organize a Flutter project's files according to the architecture that fits
-the project and its existing conventions.
+## Purpose
 
-The goal is not to maximize folders or layers. The goal is to make
-responsibilities clear, keep related code discoverable, control
-dependencies, and keep the codebase easy to maintain.
+Help the agent make deliberate, maintainable folder-organization decisions in Flutter projects. Prefer clear ownership, discoverability, and low coupling over matching a predefined tree.
 
-**Never assume a project is layer-first or feature-first.** An existing
-Flutter project may use Clean Architecture, MVVM, MVC, vertical slices, a
-hybrid, or its own structure.
+Keep guidance package-agnostic: explain responsibilities and boundaries first. Treat package-specific APIs, folder names, and file suffixes as conventions to inspect or examples, not universal architectural rules.
 
-## Step 0: Check for a recorded decision
+## 1. Start by understanding the project
 
-Before anything else, look for a recorded architecture decision in the
-project's agent instructions file (`AGENTS.md`, `CLAUDE.md`,
-`.cursor/rules`, `GEMINI.md`, or similar) or in `ARCHITECTURE.md`. If one
-exists, follow it and skip the questions below.
+### Read project instructions first
 
-## Step 1: New project or existing project?
+Before planning or changing structure, inspect applicable agent instructions, including:
+- `AGENTS.md`
+- `CLAUDE.md`
+- Other repository- or directory-level instruction files used by the project's coding agent
 
-### A. New project
+Follow the most specific applicable instructions. Check parent directories as well as the project root when relevant.
 
-If `lib/` has no meaningful structure yet (for example only the template
-`main.dart`):
+### Existing projects
 
-1. Briefly inspect `pubspec.yaml` (state management, DI, routing, code
-   generation packages) and any starter-template conventions.
-2. **Trivial projects skip the question.** For a prototype, a demo, or an
-   app with only a few screens, keep `lib/` flat or near-flat, tell the
-   user that is what you are doing, and move on.
-3. Otherwise, ask the user **one concise question** before creating the
-   main structure. Offer these choices in plain language:
-   - **Layer-first:** group files by technical responsibility across the
-     app (`presentation/`, `data/`, ...).
-   - **Feature-first:** group files by business capability; keep each
-     feature's files together.
-   - **Feature-first with layered internals:** group by feature, then
-     split each feature into presentation, business logic/domain, and
-     data.
-   - **Something else:** the user names an approach or gives an example.
-4. Do not silently pick an approach because it is familiar. If the user
-   is unsure, explain the trade-offs briefly and recommend one based on
-   the app's size, expected growth, team, and feature boundaries.
-5. **If you cannot ask** (non-interactive run, CI, batch task), pick the
-   best fit, state which one and why, and record it (see Step 3).
-6. Once chosen, propose the top-level structure and explain where the
-   main responsibilities will live. Do not create empty folders without a
-   current need.
+Inspect enough of the project to understand its actual architecture:
+- Repository and package layout, including `pubspec.yaml` files.
+- The `lib/` tree and relevant `test/` tree.
+- Imports and dependency direction.
+- State-management, dependency-provisioning, and navigation approaches.
+- Naming conventions and comparable existing features.
+- Code-generation and localization setup.
+- Existing architecture decisions documented in project instructions or documentation.
 
-### B. Existing project
+Do not classify a project from folder names alone. Preserve established conventions unless the user requests a change or there is a concrete problem to solve. Fit new functionality into the architecture already in use. Do not migrate the project to this skill's defaults merely for consistency.
 
-If `lib/` already contains code:
+### New projects
 
-1. **Inspect before proposing.** Look at the directory tree and
-   representative files: `main.dart` and app bootstrap, imports, DI setup
-   (`get_it`, `injectable`, Riverpod providers, `MultiBlocProvider`,
-   etc.), routing (`go_router`, `auto_route`, Navigator), state
-   management, repositories, data sources, services, and `test/`.
-2. Identify the architecture actually present. Do not infer it from one
-   folder name.
-3. Name it as a known pattern only when the evidence supports that.
-   Otherwise describe it neutrally as the project's convention.
-4. Summarize the observed structure and the evidence in a few lines.
-5. Keep using the existing architecture. Do not ask the user to choose an
-   approach if the project already has a coherent one.
-6. Do not rename, move, or reorganize files to match this skill's
-   examples.
-7. If the structure is inconsistent, point out the inconsistency and
-   recommend the smallest useful improvement. Ask before any broad
-   migration.
-8. If the project is too large to inspect fully, inspect representative
-   areas and say what remains uncertain.
+Do not ask questions whose answers are already known. For a project where architectural choices materially affect the structure, ask the relevant questions together in one message, up to these three:
+1. Which architecture: layer-first, feature-first, hybrid, or another specified approach?
+2. Which state-management approach?
+3. Which navigation approach?
 
-## Step 2: Adding or changing code
+Skip questions for trivial projects where the choices do not materially affect the initial structure. Use sensible defaults when the user delegates or is unavailable:
+- Hybrid architecture.
+- Riverpod for state management.
+- `go_router` for navigation.
 
-Before creating a file:
+These are defaults, not requirements. Explicit user choices take precedence.
 
-1. Show the proposed location before creating a large set of files.
-2. Decide where it goes with the decision guide below.
-3. Follow the project's existing naming and placement conventions
-   (`snake_case.dart` file names, existing suffixes like `_page`,
-   `_screen`, `_view`, `_bloc`, `_cubit`, `_notifier`, `_repository`).
-4. Prefer extending an existing module over creating a new folder or
-   abstraction.
-5. Keep dependencies flowing in the direction the architecture
-   establishes.
-6. Do not move unrelated code or refactor opportunistically.
+### Record decisions
 
-If the right location is ambiguous, look at similar code first. Ask the
-user only when the ambiguity materially affects the architecture.
+After architecture choices are made, record the decisions once in the most appropriate existing project instruction or architecture document. Prefer updating an existing `AGENTS.md`, `CLAUDE.md`, or architecture document rather than creating competing sources of truth. If no suitable record exists, create a concise root `AGENTS.md` when appropriate for the repository and its workflow.
 
-### Decision guide: where does this file go?
+Record only decisions that will guide future work: chosen architecture, layer responsibilities, state-management and navigation choices, dependency rules, and important project-specific exceptions. Do not duplicate this entire skill into the project.
 
-Ask in order:
+## 2. Choose an architecture
 
-1. **Does the project already have a convention for this kind of file?**
-   Follow it, unless there is a concrete reason not to. Stop here.
-2. **Feature-first or hybrid projects:**
-   1. Does it belong to one business capability? Put it in that feature
-      (in the right internal layer, for hybrid).
-   2. Otherwise continue with step 4.
-3. **Layer-first projects:**
-   1. Pick the technical layer first (`presentation/`, `business_logic/`,
-      `data/`, ...).
-   2. Inside the layer, group by feature subfolder once the layer grows
-      (for example `presentation/pages/payments/`).
-4. **Not owned by one feature:**
-   - Foundational, app-wide infrastructure (network client, logging,
-     error types, connectivity)? → `core/`.
-   - Reusable widget or cross-feature UI? → `shared/`.
-   - App setup or environment behavior (router, theme, env, flavors)? →
-     `config/`.
-   - Small general-purpose helper (extension, formatter)? → a narrowly
-     named place in `utils/`.
+Do not assume one approach is universally correct.
 
-### Tests
+### Layer-first
 
-Follow the project's existing test layout. If there is none, mirror the
-`lib/` structure under `test/` (`lib/features/auth/data/auth_repository.dart`
-→ `test/features/auth/data/auth_repository_test.dart`). Integration tests go
-in `integration_test/`.
+Top-level folders represent technical responsibilities; features are grouped within those layers.
 
-### Flutter-specific placement
+```text
+lib/
+├── presentation/
+│   ├── notes/
+│   └── settings/
+├── business_logic/
+│   ├── notes/
+│   └── settings/
+└── data/
+    ├── models/
+    ├── repositories/
+    └── api_client.dart
+```
 
-- Leave platform folders (`android/`, `ios/`, `web/`, `macos/`,
-  `windows/`, `linux/`) alone; architecture decisions apply to `lib/`.
-- Images, fonts, and other assets live in a root `assets/` folder (or the
-  project's existing one) and must be declared in `pubspec.yaml`.
-- Generated files (`*.g.dart`, `*.freezed.dart`, `*.gr.dart`,
-  `*.mocks.dart`) stay next to their source file. Never edit or move them
-  by hand; regenerate with `build_runner`.
-- Localization follows the project's `l10n.yaml` / ARB setup; do not
-  invent a parallel one.
-- In a multi-package repo (Pub workspaces, Melos, `packages/`), first
-  decide which package owns the code, then apply this guide inside that
-  package's `lib/`. Private implementation goes in `lib/src/`.
+Use when the project or team organizes primarily by technical layer. Follow the project's own layer names and conventions.
 
-## Step 3: Record the decision
+### Feature-first
 
-Once an architecture is chosen (new project) or identified (existing
-project), record it so neither you nor another agent asks again:
+Top-level folders represent business features. Each feature organizes its contents according to its own needs. It does not require every feature to have the same technical subfolders.
 
-- Add a short "Folder architecture" section to the project's existing
-  agent instructions file (`AGENTS.md`, `CLAUDE.md`, etc.) or
-  `ARCHITECTURE.md`: the pattern, the top-level folders and what each is
-  for, and any project-specific rules.
-- If no such file exists, offer to create `AGENTS.md` with that section.
-- Keep it to a few lines. Update it if the architecture deliberately
-  changes.
+```text
+lib/
+├── notes/
+│   ├── note_editor_screen.dart
+│   └── notes_repository.dart
+├── settings/
+│   └── settings_screen.dart
+└── shared/
+```
 
-## Rules
+### Hybrid (recommended default)
 
-- Prefer the simplest structure that makes responsibilities clear.
-- Introduce no folder, layer, or abstraction without a current reason.
-  Do not create folders just because an example has them.
-- Do not create pass-through classes (a repository, a use case, and a
-  service that all just forward the same call).
-- Do not add a use-case layer by default.
-- Do not force every feature to have identical folders.
-- Avoid dumping grounds such as `misc/`, `helpers/`, `managers/`, or an
-  oversized `utils/`.
-- Extract shared code only on real reuse or a clearly shared
-  responsibility, not speculatively.
-- Presentation code (widgets, blocs, notifiers) does not call HTTP or the
-  database directly.
-- Business rules do not depend on Flutter widgets or `BuildContext`.
-- Avoid circular dependencies between features. `core/` and `shared/`
-  never import feature code.
-- Wire dependency injection at the app's composition root, not inside
-  features.
-- If the project uses Clean Architecture, MVVM, or another pattern, apply
-  that pattern's own dependency rules and terminology.
-- Make structural migrations deliberate, incremental, and approved by the
-  user.
+Top-level folders represent features, with technical layers inside a feature when those boundaries improve clarity.
 
-## References
+```text
+lib/
+├── core/
+├── shared/
+├── features/
+│   ├── notes/
+│   │   ├── presentation/
+│   │   ├── application/
+│   │   └── data/
+│   └── settings/
+└── config/
+```
 
-Read these when you need more detail:
+These examples illustrate the patterns. Adapt names and internal organization to the project rather than treating the trees as templates.
 
-- [references/patterns.md](references/patterns.md): the three main
-  patterns with example `lib/` trees, when to use each, and pitfalls.
-  Read when choosing or explaining an architecture.
-- [references/folders-and-roles.md](references/folders-and-roles.md):
-  what `config/`, `core/`, `shared/`, `utils/`, and `features/` mean, and
-  how to tell repositories, data sources, services, use cases, and state
-  managers apart. Read when unsure where a specific class belongs.
+## 3. Hybrid architecture rules
 
-**Guiding principle:** organize by responsibility, respect the project's
-chosen architecture, and introduce no layer or folder without a reason.
+### Create folders only when needed
+
+Create feature folders, layers, and subfolders only when they have content that benefits from the grouping. Do not create empty folders to satisfy a template. Avoid deep nesting and one-file folders unless they establish a useful boundary.
+
+A small feature may have only `presentation/`. A larger feature may introduce groupings by screen, workflow, or sub-area when that improves navigation.
+
+### Layer responsibilities
+
+Use the following responsibilities as guidance. Preserve established terminology when it communicates the same boundaries.
+
+- `presentation/`: screens, pages, feature-specific widgets, UI composition, and presentation helpers.
+- `application/`: application orchestration and state holders, including providers, controllers, BLoCs, Cubits, or equivalents. State holders belong here by default, including state that represents UI filters, search queries, or selections. Use `presentation/` for state that is strictly local to one widget or screen and never consumed elsewhere, if that separation fits the project's conventions. Application services and meaningful use cases may also live here.
+- `data/`: repositories and their implementations, data sources, persistence/network implementations, serialization, and data models.
+
+Do not use `application/` as a miscellaneous dumping ground. Do not introduce use cases automatically; add one only when it creates a meaningful boundary rather than duplicating or forwarding an existing service operation.
+
+Use `models/` by default. Introduce `entities/` or a separate `domain/` structure only when the project explicitly adopts DDD or the user requests that separation. Do not add DDD abstractions merely because a popular template contains them.
+
+### Provider and dependency declaration placement
+
+Place a provider or dependency declaration alongside the responsibility of the dependency it exposes, not in a folder chosen solely because of the provisioning mechanism. For example, a repository and its provider declaration can live in `data/`; an application service and its provider can live in `application/`.
+
+The declaration may share a file with its implementation or live separately, depending on clarity and project conventions. Do not move a class to another layer merely because it is exposed through a provider. Use package-specific naming and folder conventions only when they match the actual library and project.
+
+For state-holder placement, the difference between state management and dependency provisioning, and package naming conventions, see [references/state-management.md](references/state-management.md).
+
+## 4. Shared application areas
+
+### `core/`
+
+Keep `core/` strict: it contains foundational, feature-independent technical infrastructure used across the application. Examples include generic networking, storage infrastructure, connectivity monitoring, device capabilities, logging, and app-wide error infrastructure.
+
+The test is whether the capability makes sense without a particular business feature:
+- Generic connectivity monitoring can belong in `core/`.
+- A `LocationService` or `NotificationService` that wraps a device or platform API can belong in `core/`.
+- A business-specific transfer operation belongs in its feature, whether it is called `TransferService`, `TransferPricingService`, or a use case. Judge a class by what it does, not by its `Service` suffix.
+- Generic file-system access may belong in `core/`; attachment-specific behavior belongs in the attachments feature.
+
+`core/` must not depend on feature implementations. Do not put feature repositories, application services, business workflows, or ordinary feature-specific models there.
+
+**Narrow database-schema exception:** centralized database infrastructure may need to register schema belonging to multiple features. Database declarations, table definitions, registered DAOs, and generated database code may therefore live in `core/database/` when that is the architecture's chosen central database boundary. This does not permit feature implementations or business workflows in `core/`. See [references/database-organization.md](references/database-organization.md).
+
+### `shared/`
+
+Use `shared/` for code that is both reused across multiple parts of the application and independent of feature-specific business concepts. Examples include generic UI primitives, reusable layout components, generic formatters, and application-wide types with no feature owner.
+
+Reuse alone is insufficient. A `NoteCard` remains owned by notes even if several notes screens use it; a generic `AppButton` may belong in `shared/`. `shared/` must not depend on feature implementations.
+
+### `utils/`
+
+`utils/` is optional. Create it only for genuinely general-purpose utilities that have no clearer home. Prefer placing code with the responsibility it supports. Do not use `utils/` as a dumping ground.
+
+### `config/`
+
+Use `config/` for application-wide configuration and composition values that configure how the app is built or presented, such as environment configuration, theme setup, routing configuration, or app-level feature flags, depending on the project.
+
+Keep the boundary clear:
+- Configuration describes values or setup choices.
+- `core/` implements reusable technical infrastructure.
+- Feature folders own feature-specific behavior and rules.
+
+Do not place runtime business workflows in `config/`. Do not create it if the project has a clearer established location for configuration.
+
+## 5. Feature dependencies
+
+Direct feature imports are allowed and are the default when a feature needs a specific class or capability from another feature. Do not introduce interfaces, contracts, coordinators, or barrel files automatically.
+
+Keep dependencies intentional. Avoid importing broad implementation details when a smaller dependency is sufficient. A feature may expose a public entry point when its size or complexity makes a stable public API useful, but do not create one for every feature.
+
+### When two features form a dependency cycle
+
+Do not stop at saying that cycles are forbidden. Trace why each direction exists, then break the cycle at the responsibility boundary:
+
+1. Identify the exact symbols and operations causing each import direction.
+2. Decide which feature owns the business workflow and the data relationship.
+3. Remove reverse knowledge that is not essential. Move orchestration to the owning feature when appropriate.
+4. If both features genuinely need a common capability, extract only that capability into an appropriately owned shared contract or core abstraction, or introduce a coordinator at the application/composition level when justified.
+5. Re-check imports and ensure the resulting dependency graph has no cycle.
+
+Example: if notes imports an attachment service to add files, but attachments imports the notes repository to save attachment-to-note relationships, make notes own the association and workflow. The attachment feature should provide attachment storage/operations without needing to know about the notes repository. Notes can call the attachment capability and then persist the relationship. Do not move note-specific behavior into `core/` or `shared/` just to break the cycle.
+
+## 6. Flutter-specific project conventions
+
+Follow the repository's actual setup. Detailed guidance is in [references/flutter-project-conventions.md](references/flutter-project-conventions.md).
+
+- Keep tests organized to mirror the relevant `lib/` structure where practical.
+- Do not modify `android/` or `ios/` merely as part of a Dart folder reorganization. Change native projects only when the requested functionality requires it.
+- Declare Flutter assets in `pubspec.yaml`; do not assume a folder is bundled just because it exists.
+- Respect code generators and their configured output locations. Do not manually edit generated files.
+- Respect Flutter localization setup, including `l10n.yaml`, ARB files, and generated localization code.
+- In multi-package repositories, identify package boundaries and organize code within the correct package.
+- For Dart packages, understand the public API and `lib/src/` convention before moving files or changing exports.
+
+## 7. General rules and workflow
+
+When adding a feature or changing structure:
+
+1. Read applicable project instructions.
+2. Inspect the existing structure and comparable code.
+3. Identify ownership, responsibilities, and dependencies.
+4. Choose the smallest structure that communicates those responsibilities.
+5. Create only the layers and folders actually needed.
+6. Follow the project's existing state-management, dependency-provisioning, navigation, naming, and generation conventions.
+7. Check dependency direction and test for cycles.
+8. Update the project's architecture decision record when a durable decision changes.
+9. Run relevant formatting, analysis, tests, and code generation checks when appropriate.
+10. Briefly explain non-obvious placement decisions.
+
+Before broad reorganization of an existing project, describe the current structure and problem, show the proposed structure, identify affected files and imports, and explain test/build/code-generation implications. Obtain user approval before broad or disruptive changes.
+
+Never reorganize a project merely to make it resemble an example in this skill.

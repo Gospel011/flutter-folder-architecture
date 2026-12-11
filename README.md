@@ -9,9 +9,10 @@ Cursor, OpenCode, Gemini CLI, GitHub Copilot, Windsurf, Cline, and others.
 
 ## What it does
 
-- **New projects:** asks you once which structure you want (layer-first,
-  feature-first, feature-first with layered internals, or your own),
-  instead of picking one silently. Small prototypes stay flat.
+- **New projects:** asks, in one message, which architecture
+  (layer-first, feature-first, hybrid, or your own), state management, and
+  navigation you want. If you leave it to the agent, it uses hybrid,
+  Riverpod, and `go_router`. Trivial projects skip the questions.
 - **Existing projects:** inspects `lib/`, identifies the architecture that
   is actually there, and keeps following it. It does not reorganize your
   code to match its examples.
@@ -20,8 +21,12 @@ Cursor, OpenCode, Gemini CLI, GitHub Copilot, Windsurf, Cline, and others.
 - **Remembers the decision:** writes a short "Folder architecture" section
   into `AGENTS.md`, `CLAUDE.md`, or similar, so the next session doesn't
   ask again.
+- **Keeps dependencies clean:** `core/` and `shared/` never depend on
+  features, and when two features depend on each other it works out which
+  one owns the workflow and breaks the cycle there.
 - **Avoids over-engineering:** no empty folders, no pass-through
-  repository/service/use-case chains, no layers without a reason.
+  repository/service/use-case chains, no DDD layers or extra DI packages
+  unless the project needs them.
 
 ## Install
 
@@ -55,8 +60,9 @@ example:
 
 ```text
 skills/flutter-folder-architecture/
-├── SKILL.md                      # Workflow, decision guide, rules
+├── SKILL.md                              # Workflow, patterns, layer and folder rules, dependency cycles
 └── references/
-    ├── patterns.md               # The three patterns with lib/ trees
-    └── folders-and-roles.md      # config/core/shared/utils; repository vs service vs use case
+    ├── state-management.md               # State holders, providers, DI vs state management
+    ├── database-organization.md          # Central schema (e.g. Drift) and the core/ exception
+    └── flutter-project-conventions.md    # Tests, assets, generated files, l10n, multi-package repos
 ```
