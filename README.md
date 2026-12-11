@@ -20,6 +20,9 @@ Cursor, OpenCode, Gemini CLI, GitHub Copilot, Windsurf, Cline, and others.
 - **Existing projects:** inspects `lib/`, identifies the architecture that
   is actually there, and keeps following it. It does not reorganize your
   code to match its examples.
+- **Works with your pattern:** MVVM, MVC, Clean Architecture or your own
+  pattern sit inside whichever folder layout you choose. It keeps the
+  pattern's own names (`view_models/`, `controllers/`, `domain/`) and rules.
 - **New code:** decides where each file belongs (feature, `core/`,
   `shared/`, `config/`, `utils/`) and mirrors it under `test/`.
 - **Remembers the decision:** writes a short "Folder architecture" section

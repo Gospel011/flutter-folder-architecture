@@ -2,7 +2,7 @@
 name: flutter-folder-architecture
 description: Organizes and reviews Flutter folder structures, project architecture, feature-first, layer-first and hybrid architectures, Flutter feature folders, project scaffolding, and architecture refactoring. Use when creating a Flutter project, adding or moving features, deciding where Dart files belong, reviewing folder structure, resolving architectural dependency boundaries, organizing presentation (screens, widgets, dialogs, sheets) and data layers (repositories, local/remote data sources), placing enums, extensions, and mixins, or building against a fake remote data source before the backend is ready.
 metadata:
-  version: "2.1.0"
+  version: "2.2.0"
 ---
 
 # Flutter Folder Architecture
@@ -40,7 +40,7 @@ Do not classify a project from folder names alone. Preserve established conventi
 ### New projects
 
 Do not ask questions whose answers are already known. For a project where architectural choices materially affect the structure, ask the relevant questions together in one message, up to these three:
-1. Which architecture: layer-first, feature-first, hybrid, or another specified approach?
+1. Which architecture: layer-first, feature-first, hybrid, or another specified approach? Include any architectural pattern the user wants, such as MVVM, MVC, or Clean Architecture.
 2. Which state-management approach?
 3. Which navigation approach?
 
@@ -113,6 +113,22 @@ lib/
 ```
 
 These examples illustrate the patterns. Adapt names and internal organization to the project rather than treating the trees as templates.
+
+### Folder layout vs architectural pattern
+
+The folder layout (layer-first, feature-first, hybrid) decides where files live. The architectural pattern (MVVM, MVC, MVI, Clean Architecture, or a project-specific pattern) decides how the code inside those files is designed and how its parts interact. They are separate choices: any of these patterns can live in any of these layouts.
+
+When the project or user uses a named pattern:
+- Keep the pattern's own terminology and folder names, such as `view_models/`, `controllers/`, `views/`, or `domain/`. Do not rename them to this skill's layer names.
+- Apply the pattern's own rules for how its parts depend on each other, in addition to this skill's boundary rules (`core/` and `shared/` never depend on features; no feature cycles).
+- If the pattern is not clear from the code or the project instructions, ask rather than assume one.
+
+When starting fresh with a named pattern in a hybrid layout, a reasonable mapping is:
+- **MVVM:** views in `presentation/`; view models in `application/` as state holders (or `presentation/view_models/` if the project prefers keeping them beside their views); models and repositories in `data/`.
+- **MVC:** views in `presentation/`; controllers in `application/`; models and repositories in `data/`.
+- **Clean Architecture:** add a `domain/` layer for entities, repository contracts, and use cases, with `data/` implementing those contracts and `domain/` depending on nothing outside itself. Add it only because the project adopts Clean Architecture, not by default.
+
+Record the chosen pattern alongside the folder layout when recording decisions.
 
 ## 3. Hybrid architecture rules
 
