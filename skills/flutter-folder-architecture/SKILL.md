@@ -1,6 +1,8 @@
 ---
 name: flutter-folder-architecture
 description: Organizes and reviews Flutter folder structures, project architecture, feature-first, layer-first and hybrid architectures, Flutter feature folders, project scaffolding, and architecture refactoring. Use when creating a Flutter project, adding or moving features, deciding where Dart files belong, reviewing folder structure, or resolving architectural dependency boundaries.
+metadata:
+  version: "2.0.0"
 ---
 
 # Flutter Folder Architecture
