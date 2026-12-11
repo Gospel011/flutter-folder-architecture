@@ -53,6 +53,14 @@ Cursor, OpenCode, Gemini CLI, GitHub Copilot, Windsurf, Cline, and others.
 
 ## Install
 
+Install both skills:
+
+```bash
+npx skills add Gospel011/flutter-folder-architecture -y
+```
+
+Choose which skills to install:
+
 ```bash
 npx skills add Gospel011/flutter-folder-architecture
 ```
@@ -60,12 +68,6 @@ npx skills add Gospel011/flutter-folder-architecture
 The repo contains two skills, so this asks which ones to install. Nothing is
 selected at first: press space to pick a skill, or choose "Select all" at the
 top of the list.
-
-Skip the prompt and install both:
-
-```bash
-npx skills add Gospel011/flutter-folder-architecture -y
-```
 
 Install only one:
 
